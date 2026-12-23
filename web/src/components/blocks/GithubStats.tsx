@@ -1,9 +1,9 @@
 "use client";
 
-import { useEffect, useState, useMemo } from "react";
+import { API_URL } from "@/lib/constants";
+
+import { useEffect, useState } from "react";
 import Section from "../ui/Section";
-import CalendarHeatmap from "react-calendar-heatmap";
-import "react-calendar-heatmap/dist/styles.css";
 
 import {
     LineChart,
@@ -36,7 +36,7 @@ const CustomTooltip = (valueLabel: string) =>
                     {label}
                 </div>
 
-                <div className="text-sm text-cyan-300 font-mono">
+                <div className="text-sm text-(--accent) font-mono">
                     {payload[0].value} {valueLabel}
                 </div>
             </div>
@@ -57,18 +57,10 @@ export default function GithubStats() {
     const [languageLimit, setLanguageLimit] = useState(10);
 
     useEffect(() => {
-        fetch("/api/github/stats")
+        fetch(API_URL + "/github")
             .then((r) => r.json())
             .then(setData);
     }, []);
-
-    const heatmapData = useMemo(() => {
-        if (!data?.daily) return [];
-        data?.daily.map((d: any) => ({
-            date: d.date,
-            count: d.count,
-        }));
-    }, [data?.daily]);
 
     if (!data) return <Section title="github">loading...</Section>;
 
@@ -83,7 +75,7 @@ export default function GithubStats() {
                 {/* CONTRIBUTION GRAPH */}
                 <div className="p-4 border border-white/10 rounded">
                     <div className="text-xs text-white/50 mb-2">
-                        contributions (last 365 days)
+                        contributions (last 30 days)
                     </div>
 
                     <ResponsiveContainer width="100%" height={200}>
@@ -94,7 +86,7 @@ export default function GithubStats() {
                             <Line
                                 type="monotone"
                                 dataKey="count"
-                                stroke="#22d3ee"
+                                stroke="var(--accent)"
                                 dot={false}
                                 strokeWidth={2}
                             />
@@ -103,7 +95,7 @@ export default function GithubStats() {
                 </div>
 
                 {/* STATS */}
-                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4 text-sm">
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-4 text-sm">
                     <Stat
                         label="joined"
                         value={formatYears(data.joined_at)}
@@ -130,21 +122,6 @@ export default function GithubStats() {
                     />
                 </div>
 
-                {/* HEATMAP */}
-                {/* <div className="p-4 border border-white/10 rounded">
-                    <CalendarHeatmap
-                        startDate={
-                            new Date(Date.now() - 365 * 24 * 60 * 60 * 1000)
-                        }
-                        endDate={new Date()}
-                        values={heatmapData}
-                        classForValue={(v: any) => {
-                            if (!v) return "color-empty";
-                            return `color-scale-${Math.min(v.count, 4)}`;
-                        }}
-                    />
-                </div> */}
-
                 {/* LANGUAGE CHART */}
                 <div className="flex flex-col items-center">
                     <ResponsiveContainer width="100%" height={Math.max(180, languages.length * 28)}>
@@ -152,7 +129,7 @@ export default function GithubStats() {
                             <XAxis type="number" />
                             <YAxis dataKey="name" type="category" width={120} interval={0} />
                             <Tooltip content={CustomTooltip("bytes")} />
-                            <Bar dataKey="bytes" fill="#22d3ee" barSize={12} />
+                            <Bar dataKey="bytes" fill="var(--accent)" barSize={12} />
                         </BarChart>
                     </ResponsiveContainer>
                     {hasMoreLanguages && <button

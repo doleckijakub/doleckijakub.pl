@@ -42,13 +42,13 @@ export default function Projects() {
                             {/* actions */}
                             <div className="flex gap-2 sm:justify-end">
                                 {p.url && (
-                                    <a href={p.url} target="_blank" rel="noopener noreferrer">
-                                        <GlobeIcon className="w-5 h-5 text-white" />
+                                    <a href={p.url} target="_blank" className="text-white hover:text-(--accent) transition" rel="noopener noreferrer">
+                                        <GlobeIcon className="w-5 h-5" />
                                     </a>
                                 )}
 
-                                <a href={"https://github.com/" + (p.owner || "doleckijakub") + "/" + p.name} target="_blank" rel="noopener noreferrer">
-                                    <GithubIcon className="w-5 h-5 text-white" />
+                                <a href={"https://github.com/" + (p.owner || "doleckijakub") + "/" + p.name} className="text-white hover:text-(--accent) transition" target="_blank" rel="noopener noreferrer">
+                                    <GithubIcon className="w-5 h-5" />
                                 </a>
                             </div>
                         </div>

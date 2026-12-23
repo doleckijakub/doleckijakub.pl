@@ -1,18 +1,32 @@
 services:
+  postgres:
+    image: postgres:18-alpine
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $POSTGRES_USER"]
+      interval: 1s
+      timeout: 15s
+      retries: 20
+    restart: unless-stopped
+    env_file: .env
+    volumes:
+      - ./app/pg_data:/var/lib/postgresql:rw
+    networks:
+      - doleckijakub.pl
+
   web:
-    build: ./web
-    container_name: doleckijakub.pl_web
+    build:
+      context: ./web
+      args:
+        - NEXT_PUBLIC_DOMAIN=${NEXT_PUBLIC_DOMAIN}
     healthcheck:
       test: ["CMD-SHELL", "node -e \"fetch('http://localhost:3000').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))\""]
       interval: 1s
       timeout: 15s
       retries: 20
     restart: unless-stopped
+    env_file: .env
     networks:
-      doleckijakub.pl:
-        aliases:
-          - doleckijakub.pl_web
-        
+      - doleckijakub.pl
     develop:
       watch:
         - action: rebuild
@@ -21,18 +35,22 @@ services:
 
   api:
     build: ./api
-    container_name: doleckijakub.pl_api
     networks:
-      doleckijakub.pl:
-        aliases:
-          - doleckijakub.pl_api
+      - doleckijakub.pl
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:3001"]
-      interval: 1s
-      timeout: 15s
-      retries: 20
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 5s
+      start_interval: 1s
     restart: unless-stopped
     env_file: .env
+    depends_on:
+      postgres:
+        condition: service_healthy
+    volumes:
+      - ./app/blog:/app/blog
     develop:
       watch:
         - action: rebuild
@@ -41,18 +59,22 @@ services:
 
   nginx:
     image: nginx:alpine
-    container_name: doleckijakub.pl_nginx
     restart: unless-stopped
     ports:
       - "4080:80"
     depends_on:
-      - web
-      - api
+      web:
+        condition: service_healthy
+      api:
+        condition: service_healthy
     volumes:
-      - ./nginx/nginx.conf:/etc/nginx/conf.d/default.conf
+      - ./nginx/nginx.conf:/etc/nginx/conf.d/default.conf:ro
     networks:
       - doleckijakub.pl
+    develop:
+      watch:
+        - action: restart
+          path: ./nginx/nginx.conf
 
 networks:
   doleckijakub.pl:
-    external: true

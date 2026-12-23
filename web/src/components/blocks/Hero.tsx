@@ -30,14 +30,14 @@ export default function Hero() {
                     <div className="flex gap-4 justify-center sm:justify-start">
                         <a
                             href="https://github.com/doleckijakub"
-                            className="text-white hover:text-cyan-400 transition"
+                            className="text-white hover:text-(--accent) transition"
                         >
                             <GithubIcon className="w-8 h-8" />
                         </a>
 
                         <a
                             href="https://linkedin.com/in/doleckijakub"
-                            className="text-white hover:text-cyan-400 transition"
+                            className="text-white hover:text-(--accent) transition"
                         >
                             <LinkedinIcon className="w-8 h-8" />
                         </a>

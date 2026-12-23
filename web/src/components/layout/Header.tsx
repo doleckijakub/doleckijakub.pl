@@ -1,16 +1,20 @@
+"use client";
+
+import { HOME_URL, BLOG_URL } from "@/lib/constants";
+
 export default function Header() {
     const links = [
-        { href: "/", label: "home" },
-        // { href: "/blog", label: "blog" },
+        { href: HOME_URL, label: "home" },
+        { href: BLOG_URL, label: "blog" },
     ];
 
     return (
         <header className="border-b border-white/10 backdrop-blur sticky top-0 z-50">
-            <div className="max-w-5xl mx-auto flex justify-between py-4 px-4">
-                <span className="font-bold glow">doleckijakub</span>
+            <div className="flex justify-between items-center py-4 px-4 sm:px-6 lg:px-8 xl:px-12">
+                <span className="font-bold text-(--accent)">doleckijakub</span>
                 <nav className="flex gap-6">
                     {links.map((l) => (
-                        <a key={l.href} href={l.href} className="text-cyan-400 hover:text-cyan-300 transition">
+                        <a key={l.href} href={l.href} className="text-(--accent)">
                             {l.label}
                         </a>
                     ))}

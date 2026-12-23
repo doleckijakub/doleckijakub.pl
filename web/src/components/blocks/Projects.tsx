@@ -4,10 +4,6 @@ import { GlobeIcon } from "../icons/GlobeIcon";
 
 const projects = [
     {
-        name: "tadeusz",
-        title: "An AI assistant",
-    },
-    {
         name: "neoarchlinux.org",
         owner: "neoarchlinux",
         title: "NeoArch Linux website",
@@ -20,9 +16,14 @@ const projects = [
         url: "https://docs.neoarchlinux.org/napm"
     },
     {
-        name: "FusionSearch",
-        title: "A search engine based on the idea of SearX",
-        url: "https://fusion.doleckijakub.pl"
+        name: "jite",
+        title: "My own git server",
+        url: "https://git.doleckijakub.pl",
+    },
+    {
+        name: "codepad",
+        title: "A browser-native code sharing and development platform",
+        url: "https://codepad.doleckijakub.pl"
     }
 ];
 

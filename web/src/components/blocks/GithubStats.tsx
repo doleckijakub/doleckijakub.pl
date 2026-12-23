@@ -54,8 +54,6 @@ function formatYears(date: string) {
 export default function GithubStats() {
     const [data, setData] = useState<any>(null);
 
-    const [languageLimit, setLanguageLimit] = useState(10);
-
     useEffect(() => {
         fetch(API_URL + "/github")
             .then((r) => r.json())
@@ -65,8 +63,6 @@ export default function GithubStats() {
     if (!data) return <Section title="github">loading...</Section>;
 
     const daily = data.daily;
-    const languages = data.languages.slice(0, languageLimit);
-    const hasMoreLanguages = languageLimit < data.languages.length;
 
     return (
         <Section title="github">
@@ -120,23 +116,6 @@ export default function GithubStats() {
                         label="longest streak"
                         value={`${data.longest_streak} days`}
                     />
-                </div>
-
-                {/* LANGUAGE CHART */}
-                <div className="flex flex-col items-center">
-                    <ResponsiveContainer width="100%" height={Math.max(180, languages.length * 28)}>
-                        <BarChart data={languages} layout="vertical" >
-                            <XAxis type="number" />
-                            <YAxis dataKey="name" type="category" width={120} interval={0} />
-                            <Tooltip content={CustomTooltip("bytes")} />
-                            <Bar dataKey="bytes" fill="var(--accent)" barSize={12} />
-                        </BarChart>
-                    </ResponsiveContainer>
-                    {hasMoreLanguages && <button
-                        onClick={() => setLanguageLimit((l) => Math.min(l + 10, data.languages.length))}
-                        className="mt-3 px-3 py-1 w-fit border border-white/10 rounded text-sm text-white/70 hover:bg-white/5 transition">
-                        Load more language data
-                    </button>}
                 </div>
 
             </div>

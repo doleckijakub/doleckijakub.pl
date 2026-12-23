@@ -12,14 +12,6 @@ pub struct GitHubStats {
     pub longest_streak: i32,
 
     pub daily: Vec<DailyContribution>,
-    pub languages: Vec<LanguageStat>,
-}
-
-#[derive(Serialize, Clone)]
-pub struct LanguageStat {
-    pub name: String,
-    pub bytes: i64,
-    pub percent: f64,
 }
 
 #[derive(Serialize, Clone)]

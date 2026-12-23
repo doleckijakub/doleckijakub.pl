@@ -25,4 +25,3 @@ sha2 = "0.11.0"
 tokio = { version = "1.52.1", features = ["full"] }
 tower-cookies = "0.11.0"
 tower-http = { version = "0.6.8", features = ["cors"] }
-walkdir = "2.5.0"

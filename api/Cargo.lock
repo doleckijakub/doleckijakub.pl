@@ -39,7 +39,6 @@ dependencies = [
  "tokio",
  "tower-cookies",
  "tower-http",
- "walkdir",
 ]
 
 [[package]]

@@ -1,6 +1,6 @@
 use chrono::{Datelike, Utc};
 
-use crate::model::{DailyContribution, GitHubStats, LanguageStat};
+use crate::model::{DailyContribution, GitHubStats};
 
 pub async fn fetch_github_raw(token: &str) -> serde_json::Value {
     let years_query = r#"
@@ -9,15 +9,7 @@ pub async fn fetch_github_raw(token: &str) -> serde_json::Value {
           createdAt
           repositories(privacy: PUBLIC, first: 100) {
             totalCount
-            nodes {
-              name
-              languages(first: 10) {
-                edges {
-                  size
-                  node { name }
-                }
-              }
-            }
+            nodes { name }
           }
           contributionsCollection {
             contributionYears
@@ -80,12 +72,6 @@ pub async fn fetch_github_raw(token: &str) -> serde_json::Value {
               totalCount
               nodes {{
                 name
-                languages(first: 10) {{
-                  edges {{
-                    size
-                    node {{ name }}
-                  }}
-                }}
               }}
             }}
             {year_fragments}
@@ -186,40 +172,6 @@ pub fn build_stats(raw: serde_json::Value) -> GitHubStats {
         (100 * active / 30) as i32
     };
 
-    let mut lang_bytes: std::collections::HashMap<String, i64> = std::collections::HashMap::new();
-
-    if let Some(nodes) = user["repositories"]["nodes"].as_array() {
-        for repo in nodes {
-            if let Some(edges) = repo["languages"]["edges"].as_array() {
-                for edge in edges {
-                    let name = edge["node"]["name"]
-                        .as_str()
-                        .unwrap_or("Unknown")
-                        .to_string();
-                    let size = edge["size"].as_i64().unwrap_or(0);
-                    *lang_bytes.entry(name).or_insert(0) += size;
-                }
-            }
-        }
-    }
-
-    let total_bytes: i64 = lang_bytes.values().sum();
-    let mut languages: Vec<LanguageStat> = lang_bytes
-        .into_iter()
-        .map(|(name, bytes)| LanguageStat {
-            name,
-            bytes,
-            percent: if total_bytes > 0 {
-                100.0 * bytes as f64 / total_bytes as f64
-            } else {
-                0.0
-            },
-        })
-        .collect();
-
-    languages.sort_by_key(|a| a.bytes);
-    languages.reverse();
-
     GitHubStats {
         joined_at: user["createdAt"].as_str().unwrap().to_string(),
         total_contributions: total,
@@ -229,6 +181,5 @@ pub fn build_stats(raw: serde_json::Value) -> GitHubStats {
         longest_streak,
 
         daily,
-        languages,
     }
 }
